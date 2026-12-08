@@ -182,26 +182,13 @@
     }
   }
 
-  .ace-wrapper {
-    position: relative;
+  .code-editor {
     width: 100%;
-    height: 600px;
-
-    .ace_editor {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-    }
-  }
-
-  .page-editor .ace-wrapper {
     height: 600px;
   }
 
   .global-editor {
-    .ace-wrapper {
+    .code-editor {
       height: 400px;
     }
 

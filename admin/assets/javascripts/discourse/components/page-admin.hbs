@@ -210,10 +210,10 @@
       {{i18n "admin.landing_pages.page.body.instructions"}}
     </div>
 
-    <AceEditor
-      @content={{this.page.body}}
+    <CodeEditor
+      @value={{this.page.body}}
       @onChange={{fn (mut this.page.body)}}
-      @mode="html"
+      @language="html"
     />
   </div>
 {{/if}}

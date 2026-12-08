@@ -1,12 +1,17 @@
-import {
-  click,
-  fillIn,
-  triggerEvent,
-  visit,
-  waitFor,
-} from "@ember/test-helpers";
+import { click, find, settled, visit, waitFor } from "@ember/test-helpers";
 import { test } from "qunit";
-import { acceptance, query } from "discourse/tests/helpers/qunit-helpers";
+import { acceptance } from "discourse/tests/helpers/qunit-helpers";
+
+const EDITOR = ".global-editor .codemirror-editor";
+
+async function setDocument(value) {
+  await waitFor(`${EDITOR} .cm-editor`);
+  const view = find(EDITOR).codemirrorView;
+  view.dispatch({
+    changes: { from: 0, to: view.state.doc.length, insert: value },
+  });
+  await settled();
+}
 
 acceptance("Global | JSON editor", function (needs) {
   needs.user();
@@ -21,37 +26,38 @@ acceptance("Global | JSON editor", function (needs) {
     });
   });
 
-  test("Loads an instance of the Ace editor", async function (assert) {
+  test("Loads the code editor", async function (assert) {
     await visit("/admin/plugins/discourse-landing-pages/main");
     await click("button.global");
+    await waitFor(`${EDITOR} .cm-editor`);
 
-    assert.dom(".ace_editor").exists();
+    assert.dom(`${EDITOR} .cm-editor`).exists({ count: 2 });
   });
 
   test("Highlights a JSON syntax error", async function (assert) {
-    const invalidJson = "invalidjson";
-
     await visit("/admin/plugins/discourse-landing-pages/main");
     await click("button.global");
-    await fillIn("textarea.ace_text-input", invalidJson);
-    await waitFor(".ace_gutter-layer .ace_error");
-    await triggerEvent(".ace_gutter-layer .ace_error", "mousemove");
-    await waitFor(".ace_tooltip[style*='display: block']");
+    await setDocument("invalidjson");
+    await waitFor(`${EDITOR} .cm-lintRange-warning`);
 
-    assert.strictEqual(
-      query(".ace_tooltip").innerText.trim(),
-      "Unexpected 'i'"
-    );
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).hasText("invalidjson");
+  });
+
+  test("Clears the highlight once the JSON is valid", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument("invalidjson");
+    await waitFor(`${EDITOR} .cm-lintRange-warning`);
+    await setDocument('{"valid":true}');
+
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).doesNotExist();
   });
 
   test("Wraps a long line of JSON code", async function (assert) {
-    const longJson =
-      '{"valid_and_long_json_key":"This is a valid and long JSON value that will make the selected editor to either wrap it in multiple lines if properly configured, or to overflow and display the horizontal scrollbar."}';
-
     await visit("/admin/plugins/discourse-landing-pages/main");
     await click("button.global");
-    await fillIn("textarea.ace_text-input", longJson);
+    await waitFor(`${EDITOR} .cm-editor`);
 
-    assert.strictEqual(query(".ace_scrollbar-h").style["display"], "none");
+    assert.dom(`${EDITOR} .cm-content`).hasClass("cm-lineWrapping");
   });
 });
