@@ -1,33 +1,68 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { next } from "@ember/runloop";
 import LandingPageGlobal from "../models/landing-page-global";
 
-function errorLine(value, message) {
-  const line = message.match(/line (\d+)/);
-  if (line) {
-    return Number(line[1]);
-  }
-
-  const position = message.match(/position (\d+)/);
-  if (position) {
-    return value.slice(0, Number(position[1])).split("\n").length;
-  }
-
-  return 1;
-}
-
-function jsonWarnings(value) {
+function jsonError(value) {
   if (!value?.trim()) {
-    return [];
+    return null;
   }
 
   try {
     JSON.parse(value);
-    return [];
+    return null;
   } catch (e) {
-    return [{ line: errorLine(value, e.message), message: e.message }];
+    return e.message;
   }
+}
+
+// Browsers word JSON errors differently and most leave out where the error
+// is, so the line comes from the editor's own parse of the document.
+function errorLineReporter(report) {
+  return ({ cmLanguage, cmView }) => {
+    const { syntaxTree } = cmLanguage;
+
+    return cmView.ViewPlugin.fromClass(
+      class {
+        constructor(view) {
+          this.sync(view.state);
+        }
+
+        update(update) {
+          if (
+            update.docChanged ||
+            syntaxTree(update.startState) !== syntaxTree(update.state)
+          ) {
+            this.sync(update.state);
+          }
+        }
+
+        sync(state) {
+          let line = null;
+
+          syntaxTree(state).iterate({
+            enter(node) {
+              if (line !== null) {
+                return false;
+              }
+              if (node.type.isError) {
+                // An error at the end of the input sits on an empty line,
+                // which has nothing to underline.
+                let errorLine = state.doc.lineAt(node.from);
+                while (errorLine.number > 1 && !errorLine.text.trim()) {
+                  errorLine = state.doc.line(errorLine.number - 1);
+                }
+                line = errorLine.number;
+              }
+            },
+          });
+
+          report(line);
+        }
+      }
+    );
+  };
 }
 
 export default class GlobalAdmin extends Component {
@@ -40,6 +75,15 @@ export default class GlobalAdmin extends Component {
   @tracked jsonHeaderError;
   @tracked jsonFooterError;
   @tracked resultIcon;
+  @tracked jsonHeaderErrorLine;
+  @tracked jsonFooterErrorLine;
+
+  headerExtensions = errorLineReporter((line) =>
+    this.afterSetup(() => (this.jsonHeaderErrorLine = line))
+  );
+  footerExtensions = errorLineReporter((line) =>
+    this.afterSetup(() => (this.jsonFooterErrorLine = line))
+  );
 
   constructor() {
     super(...arguments);
@@ -54,15 +98,30 @@ export default class GlobalAdmin extends Component {
   }
 
   get jsonHeaderWarnings() {
-    return jsonWarnings(this.jsonHeader);
+    return this.warnings(this.jsonHeader, this.jsonHeaderErrorLine);
   }
 
   get jsonFooterWarnings() {
-    return jsonWarnings(this.jsonFooter);
+    return this.warnings(this.jsonFooter, this.jsonFooterErrorLine);
   }
 
   get updatingGlobal() {
     return this.destroyingGlobal || this.savingGlobal;
+  }
+
+  warnings(value, line) {
+    const message = jsonError(value);
+    return message ? [{ line: line ?? 1, message }] : [];
+  }
+
+  // The editor reports while it is being set up, which is too early to
+  // change what the template has already read.
+  afterSetup(update) {
+    next(() => {
+      if (!this.isDestroying) {
+        update();
+      }
+    });
   }
 
   @action
@@ -73,14 +132,14 @@ export default class GlobalAdmin extends Component {
 
     let header;
     try {
-      header = JSON.parse(this.jsonHeader || "null");
+      header = JSON.parse(this.jsonHeader?.trim() || "null");
     } catch (e) {
       this.jsonHeaderError = e.message;
     }
 
     let footer;
     try {
-      footer = JSON.parse(this.jsonFooter || "null");
+      footer = JSON.parse(this.jsonFooter?.trim() || "null");
     } catch (e) {
       this.jsonFooterError = e.message;
     }

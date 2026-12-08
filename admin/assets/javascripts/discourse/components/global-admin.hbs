@@ -55,6 +55,7 @@
       @language="json"
       @lineWrapping={{true}}
       @lineWarnings={{this.jsonHeaderWarnings}}
+      @extensions={{this.headerExtensions}}
     />
     {{#if this.jsonHeaderError}}
       <span class="validation-error">
@@ -82,6 +83,7 @@
       @language="json"
       @lineWrapping={{true}}
       @lineWarnings={{this.jsonFooterWarnings}}
+      @extensions={{this.footerExtensions}}
     />
     {{#if this.jsonFooterError}}
       <span class="validation-error">

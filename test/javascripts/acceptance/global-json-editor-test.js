@@ -14,8 +14,14 @@ async function setDocument(value) {
 }
 
 acceptance("Global | JSON editor", function (needs) {
+  let savedBody;
+
   needs.user();
   needs.pretender((server, helper) => {
+    server.put("/landing/global", (request) => {
+      savedBody = request.requestBody;
+      return helper.response({ success: true });
+    });
     server.get("/admin/plugins/discourse-landing-pages.json", () => {
       return helper.response({ name: "name", description: "description" });
     });
@@ -41,6 +47,46 @@ acceptance("Global | JSON editor", function (needs) {
     await waitFor(`${EDITOR} .cm-lintRange-warning`);
 
     assert.dom(`${EDITOR} .cm-lintRange-warning`).hasText("invalidjson");
+  });
+
+  test("Highlights the line the error is on", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument('{\n  "a": 1,\n  "b": x\n}');
+    await waitFor(`${EDITOR} .cm-lintRange-warning`);
+
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).exists({ count: 1 });
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).includesText('"b": x');
+  });
+
+  test("Saves the edited header", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument('{"links":"edited"}');
+    await click(".page-header .btn-primary");
+
+    assert.true(
+      decodeURIComponent(savedBody).includes("global[header][links]=edited")
+    );
+  });
+
+  test("Highlights an error the browser reports no line for", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument('{\n  "a": 1,\n  "b": 2,\n');
+    await waitFor(`${EDITOR} .cm-lintRange-warning`);
+
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).includesText('"b": 2,');
+  });
+
+  test("Accepts whitespace as an empty header", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument("  ");
+    await click(".page-header .btn-primary");
+
+    assert.dom(".global-editor .validation-error").doesNotExist();
+    assert.dom(`${EDITOR} .cm-lintRange-warning`).doesNotExist();
   });
 
   test("Clears the highlight once the JSON is valid", async function (assert) {
