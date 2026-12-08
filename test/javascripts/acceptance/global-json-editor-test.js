@@ -70,6 +70,18 @@ acceptance("Global | JSON editor", function (needs) {
     );
   });
 
+  test("Keeps the document as typed after saving", async function (assert) {
+    await visit("/admin/plugins/discourse-landing-pages/main");
+    await click("button.global");
+    await setDocument('{"links":"edited"}');
+    await click(".page-header .btn-primary");
+
+    assert.strictEqual(
+      find(EDITOR).codemirrorView.state.doc.toString(),
+      '{"links":"edited"}'
+    );
+  });
+
   test("Highlights an error the browser reports no line for", async function (assert) {
     await visit("/admin/plugins/discourse-landing-pages/main");
     await click("button.global");

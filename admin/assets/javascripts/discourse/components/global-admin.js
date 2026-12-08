@@ -164,7 +164,6 @@ export default class GlobalAdmin extends Component {
         if (result.success) {
           this.resultIcon = "check";
           this.global = data.global;
-          this.initializeProps();
         } else {
           this.resultIcon = "xmark";
         }
