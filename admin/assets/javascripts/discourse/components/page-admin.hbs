@@ -202,7 +202,7 @@
   </div>
 
   <div class="page-editor">
-    <label class="control-label">
+    <label class="control-label" id="landing-page-body-label">
       {{i18n "admin.landing_pages.page.body.label"}}
     </label>
 
@@ -211,6 +211,7 @@
     </div>
 
     <CodeEditor
+      @labelledBy="landing-page-body-label"
       @value={{this.page.body}}
       @onChange={{fn (mut this.page.body)}}
       @language="html"
