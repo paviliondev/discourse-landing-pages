@@ -3,6 +3,10 @@ import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
 import LandingPageGlobal from "../models/landing-page-global";
 
+function parseOptionalJson(value) {
+  return value?.trim() ? JSON.parse(value) : null;
+}
+
 export default class GlobalAdmin extends Component {
   @tracked global;
   @tracked scripts;
@@ -13,8 +17,6 @@ export default class GlobalAdmin extends Component {
   @tracked jsonHeaderError;
   @tracked jsonFooterError;
   @tracked resultIcon;
-
-  jsonOptions = { lint: true };
 
   constructor() {
     super(...arguments);
@@ -40,14 +42,14 @@ export default class GlobalAdmin extends Component {
 
     let header;
     try {
-      header = JSON.parse(this.jsonHeader?.trim() || "null");
+      header = parseOptionalJson(this.jsonHeader);
     } catch (e) {
       this.jsonHeaderError = e.message;
     }
 
     let footer;
     try {
-      footer = JSON.parse(this.jsonFooter?.trim() || "null");
+      footer = parseOptionalJson(this.jsonFooter);
     } catch (e) {
       this.jsonFooterError = e.message;
     }

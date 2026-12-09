@@ -54,7 +54,6 @@
       @onChange={{fn (mut this.jsonHeader)}}
       @language="json"
       @lineWrapping={{true}}
-      @languageOptions={{this.jsonOptions}}
       @labelledBy="landing-global-header-label"
     />
     {{#if this.jsonHeaderError}}
@@ -82,7 +81,6 @@
       @onChange={{fn (mut this.jsonFooter)}}
       @language="json"
       @lineWrapping={{true}}
-      @languageOptions={{this.jsonOptions}}
       @labelledBy="landing-global-footer-label"
     />
     {{#if this.jsonFooterError}}

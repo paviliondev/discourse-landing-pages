@@ -63,6 +63,17 @@ acceptance("Global | JSON editor", function (needs) {
     assert.dom(HEADER + " .cm-lintRange").doesNotExist();
   });
 
+  test("rejects non-JSON whitespace around a nonblank header", async function (assert) {
+    await visitEditors();
+    await fillInCodeEditor(HEADER, '\u00a0{"links":"top"}');
+    await click(".page-header .btn-primary");
+
+    assert.strictEqual(savedBody, undefined);
+    assert.dom(HEADER + " .validation-error").exists();
+    await waitFor(HEADER + " .cm-lintRange-error", { timeout: 3000 });
+    assert.dom(HEADER + " .cm-lintRange-error").exists();
+  });
+
   test("saves a whitespace-only header", async function (assert) {
     await visitEditors();
     await fillInCodeEditor(HEADER, "  ");
