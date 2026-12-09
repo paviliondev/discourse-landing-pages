@@ -4,11 +4,11 @@ import { i18n } from "discourse-i18n";
 const TopicLandingPageInfo = <template>
   {{#if @outletArgs.topic.landing_page_url}}
     <a
-      href="/{{@outletArgs.topic.landing_page_url}}"
-      title={{i18n "topic.landing_page.link"}}
       class="landing-page-url"
-      target="_blank"
+      href="/{{@outletArgs.topic.landing_page_url}}"
       rel="noopener noreferrer"
+      target="_blank"
+      title={{i18n "topic.landing_page.link"}}
     >
       {{dIcon "file-lines"}}
       <span>{{i18n "topic.landing_page.link"}}</span>

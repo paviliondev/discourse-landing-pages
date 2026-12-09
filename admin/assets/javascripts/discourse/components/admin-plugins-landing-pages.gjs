@@ -9,10 +9,10 @@ import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import dLoadingSpinner from "discourse/ui-kit/helpers/d-loading-spinner";
 import { i18n } from "discourse-i18n";
-import GlobalAdmin from "./global-admin";
-import ImportPages from "./modal/import-pages";
-import UpdatePagesRemote from "./modal/update-pages-remote";
-import PageAdmin from "./page-admin";
+import GlobalAdmin from "./global-admin.gjs";
+import ImportPages from "./modal/import-pages.gjs";
+import UpdatePagesRemote from "./modal/update-pages-remote.gjs";
+import PageAdmin from "./page-admin.gjs";
 
 const statusIcons = {
   error: "exclamation-triangle",
@@ -63,19 +63,6 @@ export default class AdminPluginsLandingPages extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     clearTimeout(this.resultMessagesTimeoutId);
-  }
-
-  async loadThemes() {
-    const result = await ajax("/admin/themes");
-
-    this.themes = result.themes.map((theme) => ({
-      id: theme.id,
-      name: theme.name,
-    }));
-  }
-
-  async loadGroups() {
-    this.groups = await Group.findAll();
   }
 
   get remoteDisconnected() {
@@ -152,6 +139,19 @@ export default class AdminPluginsLandingPages extends Component {
 
   get documentationUrl() {
     return "https://coop.pavilion.tech";
+  }
+
+  async loadThemes() {
+    const result = await ajax("/admin/themes");
+
+    this.themes = result.themes.map((theme) => ({
+      id: theme.id,
+      name: theme.name,
+    }));
+  }
+
+  async loadGroups() {
+    this.groups = await Group.findAll();
   }
 
   setResultMessages(type, messages) {
@@ -275,19 +275,19 @@ export default class AdminPluginsLandingPages extends Component {
     <div class="page-controls">
       <div class="buttons">
         <DButton
+          class="pages"
           @action={{this.toggleShowPages}}
+          @icon="file"
           @label="admin.landing_pages.page.label"
           @title="admin.landing_pages.page.description"
-          @icon="file"
-          class="pages"
         />
 
         <DButton
+          class="global"
           @action={{this.toggleShowGlobal}}
+          @icon="globe"
           @label="admin.landing_pages.global.label"
           @title="admin.landing_pages.global.description"
-          @icon="globe"
-          class="global"
         />
       </div>
 
@@ -302,28 +302,28 @@ export default class AdminPluginsLandingPages extends Component {
         {{/if}}
 
         <DButton
+          class="pull"
           @action={{this.pullFromRemote}}
+          @disabled={{this.pullDisabled}}
+          @icon="arrow-down"
           @label="admin.landing_pages.remote.pull.label"
           @title="admin.landing_pages.remote.pull.description"
-          @icon="arrow-down"
-          class="pull"
-          @disabled={{this.pullDisabled}}
         />
 
         <DButton
-          @action={{this.updateRemote}}
-          @title="admin.landing_pages.remote.repository.description"
-          @label="admin.landing_pages.remote.repository.label"
-          @icon="book"
           class="remote"
+          @action={{this.updateRemote}}
+          @icon="book"
+          @label="admin.landing_pages.remote.repository.label"
+          @title="admin.landing_pages.remote.repository.description"
         />
 
         <DButton
+          class="import"
           @action={{this.importPages}}
+          @icon="download"
           @label="admin.landing_pages.import.button"
           @title="admin.landing_pages.import.description"
-          @icon="download"
-          class="import"
         />
       </div>
     </div>
@@ -345,8 +345,8 @@ export default class AdminPluginsLandingPages extends Component {
 
         <a
           href={{this.documentationUrl}}
-          target="_blank"
           rel="noopener noreferrer"
+          target="_blank"
         >
           {{i18n "admin.landing_pages.documentation"}}
         </a>
@@ -357,10 +357,10 @@ export default class AdminPluginsLandingPages extends Component {
       <GlobalAdmin @global={{this.global}} />
     {{else if this.showPages}}
       <PageAdmin
-        @pages={{this.pages}}
-        @themes={{this.themes}}
         @groups={{this.groups}}
         @menus={{this.menus}}
+        @pages={{this.pages}}
+        @themes={{this.themes}}
         @updatePages={{this.updatePages}}
       />
     {{/if}}

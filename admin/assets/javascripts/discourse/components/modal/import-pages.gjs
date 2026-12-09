@@ -8,7 +8,7 @@ import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
 import DModalCancel from "discourse/ui-kit/d-modal-cancel";
 import { i18n } from "discourse-i18n";
-import LandingPage from "../../models/landing-page";
+import LandingPage from "../../models/landing-page.js";
 
 export default class ImportPages extends Component {
   @service dialog;
@@ -48,16 +48,16 @@ export default class ImportPages extends Component {
   <template>
     <DModal
       class="upload-selector import-pages"
-      @title={{i18n "admin.landing_pages.import.title"}}
       @closeModal={{@closeModal}}
+      @title={{i18n "admin.landing_pages.import.title"}}
     >
       <:body>
         <div class="inputs">
           <input
-            {{on "change" this.uploadFile}}
-            type="file"
-            id="file-input"
             accept=".zip,application/zip"
+            id="file-input"
+            type="file"
+            {{on "change" this.uploadFile}}
           /><br />
           <span class="description">{{i18n
               "admin.landing_pages.import.file_tip"
@@ -67,9 +67,9 @@ export default class ImportPages extends Component {
 
       <:footer>
         <DButton
+          class="btn btn-primary"
           @action={{this.importPage}}
           @disabled={{this.importDisabled}}
-          class="btn btn-primary"
           @label="admin.landing_pages.import.button"
         />
         <DModalCancel @close={{@closeModal}} />

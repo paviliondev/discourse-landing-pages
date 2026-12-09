@@ -7,8 +7,8 @@ import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import LandingPageGlobal from "../models/landing-page-global";
-import JsonEditor from "./json-editor";
+import LandingPageGlobal from "../models/landing-page-global.js";
+import JsonEditor from "./json-editor.js";
 
 export default class GlobalAdmin extends Component {
   @tracked global;
@@ -27,14 +27,14 @@ export default class GlobalAdmin extends Component {
     this.initializeProps();
   }
 
+  get updatingGlobal() {
+    return this.destroyingGlobal || this.savingGlobal;
+  }
+
   initializeProps() {
     this.scripts = this.global?.scripts;
     this.jsonHeader = JSON.stringify(this.global?.header || undefined, null, 4);
     this.jsonFooter = JSON.stringify(this.global?.footer || undefined, null, 4);
-  }
-
-  get updatingGlobal() {
-    return this.destroyingGlobal || this.savingGlobal;
   }
 
   @action
@@ -122,17 +122,17 @@ export default class GlobalAdmin extends Component {
 
         <DButton
           @action={{this.destroyGlobal}}
-          @label="admin.landing_pages.destroy"
           @disabled={{this.updatingGlobal}}
           @icon="xmark"
+          @label="admin.landing_pages.destroy"
         />
 
         <DButton
-          @action={{this.saveGlobal}}
-          @label="admin.landing_pages.save"
           class="btn-primary"
+          @action={{this.saveGlobal}}
           @disabled={{this.updatingGlobal}}
           @icon="floppy-disk"
+          @label="admin.landing_pages.save"
         />
       </div>
     </div>
@@ -143,7 +143,7 @@ export default class GlobalAdmin extends Component {
           {{i18n "admin.landing_pages.global.scripts.label"}}
         </label>
 
-        <ValueList @values={{this.scripts}} @inputType="array" />
+        <ValueList @inputType="array" @values={{this.scripts}} />
 
         <div class="control-instructions">
           {{trustHTML (i18n "admin.landing_pages.global.scripts.description")}}

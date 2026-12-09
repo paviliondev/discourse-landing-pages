@@ -23,16 +23,16 @@ checked out at `plugins/discourse-landing-pages` inside a Discourse core checkou
   committed to git, so avoid committing incidental coverage churn.
 
 CI (`.github/workflows/discourse-plugin.yml`) only calls the shared
-`discourse/.github/.github/workflows/discourse-plugin.yml@v1` workflow with `core_ref: esr`, so
+`discourse/.github/.github/workflows/discourse-plugin.yml@v1` workflow with `core_ref: main`, so
 lint + specs run there, not via a local script. Lint tasks below are defined in `package.json` and
-use **pnpm** (enforced via `packageManager`/`.npmrc`):
+use **pnpm** (configured in `package.json` and `pnpm-workspace.yaml`):
 
 ```
 pnpm lint            # runs all lint:* (ruby not included)
 pnpm lint:js         # eslint on {assets,admin/assets,test}/javascripts
 pnpm lint:css        # stylelint on assets/stylesheets/**/*.scss
 pnpm lint:prettier   # prettier --check on scss + js/gjs/ts/gts
-pnpm lint:types      # ember-tsc -b
+pnpm lint:types      # TypeScript with the Ember content mapper
 pnpm lint:fix        # all of the above with --fix
 ```
 

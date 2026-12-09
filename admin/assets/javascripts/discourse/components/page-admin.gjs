@@ -15,7 +15,7 @@ import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import LandingPage from "../models/landing-page";
+import LandingPage from "../models/landing-page.js";
 
 const location = window.location;
 const port = location.port ? ":" + location.port : "";
@@ -51,25 +51,6 @@ export default class PageAdmin extends Component {
     return !!this.parent;
   }
 
-  updateProps(props = {}) {
-    this.args.updatePages(props.pages || this.pages);
-
-    if (props.page) {
-      this.page = LandingPage.create(props.page);
-    } else {
-      this.page = null;
-    }
-  }
-
-  showErrorMessage(error) {
-    this.resultMessage = {
-      style: "error",
-      icon: "xmark",
-      text: extractError(error),
-    };
-    setTimeout(() => (this.resultMessage = null), 5000);
-  }
-
   get parent() {
     return this.pages.find((page) => page.id === this.page?.parent_id) || null;
   }
@@ -89,6 +70,25 @@ export default class PageAdmin extends Component {
       url += `/1`;
     }
     return url;
+  }
+
+  updateProps(props = {}) {
+    this.args.updatePages(props.pages || this.pages);
+
+    if (props.page) {
+      this.page = LandingPage.create(props.page);
+    } else {
+      this.page = null;
+    }
+  }
+
+  showErrorMessage(error) {
+    this.resultMessage = {
+      style: "error",
+      icon: "xmark",
+      text: extractError(error),
+    };
+    setTimeout(() => (this.resultMessage = null), 5000);
   }
 
   @action
@@ -181,18 +181,18 @@ export default class PageAdmin extends Component {
     <div class="page-controls">
       <div class="page-list-container">
         <ComboBox
-          @value={{this.page.id}}
+          class="page-select"
           @content={{this.pages}}
           @onChange={{this.changePage}}
-          class="page-select"
           @options={{hash none="admin.landing_pages.page.select"}}
+          @value={{this.page.id}}
         />
 
         <DButton
-          @action={{this.createPage}}
-          @label="admin.landing_pages.create"
           class="page-create"
+          @action={{this.createPage}}
           @icon="plus"
+          @label="admin.landing_pages.create"
         />
       </div>
     </div>
@@ -225,31 +225,31 @@ export default class PageAdmin extends Component {
           {{#if this.page.id}}
             <DButton
               @action={{this.exportPage}}
-              @label="admin.landing_pages.page.export"
-              @href={{this.page.exportUrl}}
               @disabled={{this.updatingPage}}
+              @href={{this.page.exportUrl}}
               @icon="upload"
+              @label="admin.landing_pages.page.export"
             />
 
             <DButton
               @action={{this.destroyPage}}
-              @label="admin.landing_pages.destroy"
               @disabled={{this.updatingPage}}
               @icon="xmark"
+              @label="admin.landing_pages.destroy"
             />
           {{/if}}
 
           <DButton
-            @action={{this.savePage}}
-            @label="admin.landing_pages.save"
             class="btn-primary"
+            @action={{this.savePage}}
             @disabled={{this.updatingPage}}
             @icon="floppy-disk"
+            @label="admin.landing_pages.save"
           />
         </div>
 
         <div class="page-url">
-          <a href={{this.pageUrl}} target="_blank" rel="noopener noreferrer">
+          <a href={{this.pageUrl}} rel="noopener noreferrer" target="_blank">
             {{this.pageUrl}}
             {{dIcon "up-right-from-square"}}
           </a>
@@ -262,7 +262,7 @@ export default class PageAdmin extends Component {
             {{i18n "admin.landing_pages.page.name.label"}}
           </label>
 
-          <Input @value={{this.page.name}} class="page-name" />
+          <Input class="page-name" @value={{this.page.name}} />
 
           <div class="control-instructions">
             {{i18n "admin.landing_pages.page.name.instructions"}}
@@ -275,10 +275,10 @@ export default class PageAdmin extends Component {
           </label>
 
           <Input
-            @value={{readonly this.pagePath}}
-            disabled={{this.hasParent}}
-            {{on "input" this.onChangePath}}
             class="page-path"
+            disabled={{this.hasParent}}
+            @value={{readonly this.pagePath}}
+            {{on "input" this.onChangePath}}
           />
 
           <div class="control-instructions">
@@ -292,11 +292,11 @@ export default class PageAdmin extends Component {
           </label>
 
           <ComboBox
-            @value={{this.page.parent_id}}
+            class="page-select page-parent"
             @content={{this.pages}}
             @onChange={{this.onChangeParent}}
-            class="page-select page-parent"
             @options={{hash none="admin.landing_pages.page.select"}}
+            @value={{this.page.parent_id}}
           />
 
           <div class="control-instructions">
@@ -310,13 +310,13 @@ export default class PageAdmin extends Component {
           </label>
 
           <ComboBox
+            class="menu-select"
             @content={{this.menus}}
-            @value={{this.page.menu}}
-            @valueProperty="name"
             @nameProperty="name"
             @onChange={{fn (mut this.page.menu)}}
-            class="menu-select"
             @options={{hash none="admin.landing_pages.page.menu.select"}}
+            @value={{this.page.menu}}
+            @valueProperty="name"
           />
 
           <div class="control-instructions">
@@ -332,11 +332,11 @@ export default class PageAdmin extends Component {
           </label>
 
           <ComboBox
-            @content={{this.themes}}
-            @value={{this.page.theme_id}}
-            @onChange={{fn (mut this.page.theme_id)}}
             @class="theme-select"
+            @content={{this.themes}}
+            @onChange={{fn (mut this.page.theme_id)}}
             @options={{hash none="admin.landing_pages.page.theme.select"}}
+            @value={{this.page.theme_id}}
           />
 
           <div class="control-instructions">
@@ -352,9 +352,9 @@ export default class PageAdmin extends Component {
           <GroupChooser
             @class="group-select"
             @content={{this.groups}}
-            @value={{this.page.group_ids}}
             @labelProperty="name"
             @onChange={{fn (mut this.page.group_ids)}}
+            @value={{this.page.group_ids}}
           />
 
           <div class="control-instructions">
@@ -369,13 +369,13 @@ export default class PageAdmin extends Component {
 
           <CategoryChooser
             @class="category-select"
-            @value={{this.page.category_id}}
             @onChange={{fn (mut this.page.category_id)}}
             @options={{hash
               clearable=true
               disabled=this.hasParent
               none="admin.landing_pages.page.category.select"
             }}
+            @value={{this.page.category_id}}
           />
 
           <div class="control-instructions">
@@ -395,8 +395,8 @@ export default class PageAdmin extends Component {
 
         <AceEditor
           @content={{this.page.body}}
-          @onChange={{fn (mut this.page.body)}}
           @mode="html"
+          @onChange={{fn (mut this.page.body)}}
         />
       </div>
     {{/if}}

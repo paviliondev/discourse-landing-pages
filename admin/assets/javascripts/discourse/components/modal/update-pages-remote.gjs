@@ -158,15 +158,15 @@ export default class UpdatePagesRemote extends Component {
   <template>
     <DModal
       class="update-pages-remote"
-      @title={{i18n "admin.landing_pages.remote.title"}}
       @closeModal={{@closeModal}}
+      @title={{i18n "admin.landing_pages.remote.title"}}
     >
       <:body>
         <div class="url">
           <div class="label">{{i18n "admin.landing_pages.remote.url"}}</div>
           <Input
-            @value={{this.buffered.url}}
             placeholder={{this.urlPlaceholder}}
+            @value={{this.buffered.url}}
             {{on "input" this.remoteChanged}}
           />
         </div>
@@ -176,8 +176,8 @@ export default class UpdatePagesRemote extends Component {
               "admin.customize.theme.remote_branch"
             }}</div>
           <Input
-            @value={{this.buffered.branch}}
             placeholder="main"
+            @value={{this.buffered.branch}}
             {{on "input" this.remoteChanged}}
           />
         </div>
@@ -185,8 +185,8 @@ export default class UpdatePagesRemote extends Component {
         <div class="check-private">
           <label>
             <Input
-              @type="checkbox"
               @checked={{this.buffered.private}}
+              @type="checkbox"
               {{on "change" this.privateWasChecked}}
             />
             {{i18n "admin.landing_pages.remote.private"}}
@@ -203,23 +203,23 @@ export default class UpdatePagesRemote extends Component {
 
       <:footer>
         <DButton
+          class="btn btn-primary"
           @action={{this.update}}
           @disabled={{this.updateDisabled}}
-          class="btn btn-primary"
           @label="admin.landing_pages.remote.update"
         />
 
         <DButton
+          class="btn btn-danger"
           @action={{this.reset}}
           @disabled={{this.resetDisabled}}
-          class="btn btn-danger"
           @label="admin.landing_pages.remote.reset"
         />
 
         <DButton
+          class="btn btn-test"
           @action={{this.test}}
           @disabled={{this.testDisabled}}
-          class="btn btn-test"
           @label="admin.landing_pages.remote.test"
         />
 
