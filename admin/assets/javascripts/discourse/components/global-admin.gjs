@@ -1,14 +1,19 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { trustHTML } from "@ember/template";
 import ValueList from "discourse/admin/components/value-list";
+import CodeEditor from "discourse/components/code-editor";
 import DButton from "discourse/ui-kit/d-button";
 import DConditionalLoadingSpinner from "discourse/ui-kit/d-conditional-loading-spinner";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import LandingPageGlobal from "../models/landing-page-global.js";
-import JsonEditor from "./json-editor.js";
+
+function parseOptionalJson(value) {
+  return value?.trim() ? JSON.parse(value) : null;
+}
 
 export default class GlobalAdmin extends Component {
   @tracked global;
@@ -45,14 +50,14 @@ export default class GlobalAdmin extends Component {
 
     let header;
     try {
-      header = JSON.parse(this.jsonHeader || "null");
+      header = parseOptionalJson(this.jsonHeader);
     } catch (e) {
       this.jsonHeaderError = e.message;
     }
 
     let footer;
     try {
-      footer = JSON.parse(this.jsonFooter || "null");
+      footer = parseOptionalJson(this.jsonFooter);
     } catch (e) {
       this.jsonFooterError = e.message;
     }
@@ -77,7 +82,6 @@ export default class GlobalAdmin extends Component {
         if (result.success) {
           this.resultIcon = "check";
           this.global = data.global;
-          this.initializeProps();
         } else {
           this.resultIcon = "xmark";
         }
@@ -151,7 +155,7 @@ export default class GlobalAdmin extends Component {
       </div>
 
       <div class="control-group global-editor">
-        <label class="control-label">
+        <label class="control-label" id="landing-global-header-label">
           {{i18n "admin.landing_pages.global.header.label"}}
         </label>
 
@@ -159,7 +163,13 @@ export default class GlobalAdmin extends Component {
           {{trustHTML (i18n "admin.landing_pages.global.header.description")}}
         </div>
 
-        <JsonEditor @content={{this.jsonHeader}} />
+        <CodeEditor
+          @labelledBy="landing-global-header-label"
+          @language="json"
+          @lineWrapping={{true}}
+          @onChange={{fn (mut this.jsonHeader)}}
+          @value={{this.jsonHeader}}
+        />
         {{#if this.jsonHeaderError}}
           <span class="validation-error">
             {{dIcon "xmark"}}
@@ -172,7 +182,7 @@ export default class GlobalAdmin extends Component {
       </div>
 
       <div class="control-group global-editor">
-        <label class="control-label">
+        <label class="control-label" id="landing-global-footer-label">
           {{i18n "admin.landing_pages.global.footer.label"}}
         </label>
 
@@ -180,7 +190,13 @@ export default class GlobalAdmin extends Component {
           {{trustHTML (i18n "admin.landing_pages.global.footer.description")}}
         </div>
 
-        <JsonEditor @content={{this.jsonFooter}} />
+        <CodeEditor
+          @labelledBy="landing-global-footer-label"
+          @language="json"
+          @lineWrapping={{true}}
+          @onChange={{fn (mut this.jsonFooter)}}
+          @value={{this.jsonFooter}}
+        />
         {{#if this.jsonFooterError}}
           <span class="validation-error">
             {{dIcon "xmark"}}

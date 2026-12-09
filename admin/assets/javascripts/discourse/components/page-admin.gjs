@@ -6,7 +6,7 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { dasherize } from "@ember/string";
 import { trustHTML } from "@ember/template";
-import AceEditor from "discourse/components/ace-editor";
+import CodeEditor from "discourse/components/code-editor";
 import { extractError } from "discourse/lib/ajax-error";
 import CategoryChooser from "discourse/select-kit/components/category-chooser";
 import ComboBox from "discourse/select-kit/components/combo-box";
@@ -385,7 +385,7 @@ export default class PageAdmin extends Component {
       </div>
 
       <div class="page-editor">
-        <label class="control-label">
+        <label class="control-label" id="landing-page-body-label">
           {{i18n "admin.landing_pages.page.body.label"}}
         </label>
 
@@ -393,10 +393,11 @@ export default class PageAdmin extends Component {
           {{i18n "admin.landing_pages.page.body.instructions"}}
         </div>
 
-        <AceEditor
-          @content={{this.page.body}}
-          @mode="html"
+        <CodeEditor
+          @labelledBy="landing-page-body-label"
+          @language="html"
           @onChange={{fn (mut this.page.body)}}
+          @value={{this.page.body}}
         />
       </div>
     {{/if}}
