@@ -41,7 +41,7 @@
   </div>
 
   <div class="control-group global-editor">
-    <label class="control-label">
+    <label class="control-label" id="landing-global-header-label">
       {{i18n "admin.landing_pages.global.header.label"}}
     </label>
 
@@ -54,8 +54,8 @@
       @onChange={{fn (mut this.jsonHeader)}}
       @language="json"
       @lineWrapping={{true}}
-      @lineWarnings={{this.jsonHeaderWarnings}}
-      @extensions={{this.headerExtensions}}
+      @languageOptions={{this.jsonOptions}}
+      @labelledBy="landing-global-header-label"
     />
     {{#if this.jsonHeaderError}}
       <span class="validation-error">
@@ -69,7 +69,7 @@
   </div>
 
   <div class="control-group global-editor">
-    <label class="control-label">
+    <label class="control-label" id="landing-global-footer-label">
       {{i18n "admin.landing_pages.global.footer.label"}}
     </label>
 
@@ -82,8 +82,8 @@
       @onChange={{fn (mut this.jsonFooter)}}
       @language="json"
       @lineWrapping={{true}}
-      @lineWarnings={{this.jsonFooterWarnings}}
-      @extensions={{this.footerExtensions}}
+      @languageOptions={{this.jsonOptions}}
+      @labelledBy="landing-global-footer-label"
     />
     {{#if this.jsonFooterError}}
       <span class="validation-error">
