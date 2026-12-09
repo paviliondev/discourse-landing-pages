@@ -19,12 +19,3 @@ LandingPages::Engine.routes.draw do
   post "subscription" => "landing#subscription"
   get "topic-list" => "landing#topic_list"
 end
-
-Discourse::Application.routes.prepend do
-  mount ::LandingPages::Engine, at: "landing"
-
-  get "/admin/plugins/discourse-landing-pages/main" => "landing_pages/admin#show",
-      :constraints => AdminConstraint.new
-  get "/:path" => "landing_pages/landing#show", :constraints => LandingPageConstraint.new
-  get "/:path/:param" => "landing_pages/landing#show", :constraints => LandingPageConstraint.new
-end

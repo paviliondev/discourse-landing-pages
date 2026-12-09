@@ -7,7 +7,7 @@ class LandingPages::LandingController < ::ActionController::Base
   prepend_view_path(VIEW_PATH)
   helper ::EmojiHelper
   helper ::ApplicationHelper
-  helper LandingHelper
+  helper LandingPages::LandingHelper
   include CurrentUser
 
   before_action :find_global, only: [:show]

@@ -20,75 +20,64 @@ add_admin_route "admin.landing_pages.title", "discourse-landing-pages", use_new_
 
 extend_content_security_policy(script_src: ["https://ajax.googleapis.com"])
 
+require_relative "lib/landing_pages/engine"
+
 after_initialize do
+  # Keep patch modules stable across reloads; prepended modules outlive their constants.
   %w[
-    ../lib/landing_pages/engine.rb
-    ../lib/landing_pages/exceptions.rb
-    ../lib/landing_pages/menu.rb
-    ../lib/landing_pages/asset.rb
-    ../lib/landing_pages/page.rb
-    ../lib/landing_pages/post.rb
-    ../lib/landing_pages/global.rb
-    ../lib/landing_pages/remote.rb
-    ../lib/landing_pages/updater.rb
-    ../lib/landing_pages/import_export/git_importer.rb
-    ../lib/landing_pages/import_export/zip_exporter.rb
-    ../lib/landing_pages/import_export/zip_importer.rb
-    ../lib/landing_pages/importer.rb
-    ../lib/landing_pages/cache.rb
-    ../lib/landing_email_renderer.rb
-    ../lib/landing_page_constraint.rb
-    ../config/routes.rb
-    ../app/controllers/landing_pages/concerns/landing_helper.rb
-    ../app/serializers/landing_pages/basic_page.rb
-    ../app/serializers/landing_pages/page.rb
-    ../app/serializers/landing_pages/menu.rb
-    ../app/serializers/landing_pages/remote.rb
-    ../app/serializers/landing_pages/global.rb
-    ../app/controllers/landing_pages/landing.rb
-    ../app/controllers/landing_pages/admin/admin.rb
-    ../app/controllers/landing_pages/admin/page.rb
-    ../app/controllers/landing_pages/admin/remote.rb
-    ../app/controllers/landing_pages/admin/global.rb
-    ../app/jobs/send_contact_email.rb
-    ../app/mailers/contact_mailer.rb
-    ../extensions/content_security_policy.rb
-    ../extensions/upload_validator.rb
-    ../extensions/upload_creator.rb
-    ../extensions/user_notifications.rb
-    ../extensions/user_email_job.rb
-  ].each { |path| require_relative File.expand_path(path, __FILE__) }
+    content_security_policy
+    upload_validator
+    upload_creator
+    user_notifications
+    user_email_job
+  ].each { |extension| require_relative "extensions/#{extension}" }
+
+  # Rails keeps this block across route redraws, so register it only at boot.
+  Discourse::Application.routes.prepend do
+    mount ::LandingPages::Engine, at: "landing"
+
+    get "/admin/plugins/discourse-landing-pages/main" => "landing_pages/admin#show",
+        :constraints => AdminConstraint.new
+    get "/:path" => "landing_pages/landing#show", :constraints => LandingPageConstraint.new
+    get "/:path/:param" => "landing_pages/landing#show", :constraints => LandingPageConstraint.new
+  end
 
   add_to_class(:site, :landing_paths) { ::LandingPages.paths }
   add_to_serializer(:site, :landing_paths) { object.landing_paths }
 
-  ::ContentSecurityPolicy::Extension.singleton_class.prepend ContentSecurityPolicyLandingPagesExtension
-  ::Upload.attr_accessor :for_landing_page
-  ::UploadValidator.prepend UploadValidatorLandingPagesExtension
-  ::UploadCreator.prepend UploadCreatorLandingPagesExtension
-  ::UserNotifications.prepend UserNotificationsLandingPagesExtension
-  ::Jobs::UserEmail.prepend UserEmailJobLandingPagesExtension
-
-  TopicQuery.add_custom_filter(:definitions_only) do |topics, query|
-    if query.options[:category_id] && query.options[:definitions_only]
-      topics =
-        topics.where(
-          "
-        topics.id in (SELECT topic_id FROM categories WHERE categories.id in (?))
-      ",
-          Category.subcategory_ids(query.options[:category_id]),
-        )
-    end
-
-    topics
+  reloadable_patch do
+    ::ContentSecurityPolicy::Extension.singleton_class.prepend ContentSecurityPolicyLandingPagesExtension
+    ::Upload.attr_accessor :for_landing_page
+    ::UploadValidator.prepend UploadValidatorLandingPagesExtension
+    ::UploadCreator.prepend UploadCreatorLandingPagesExtension
+    ::UserNotifications.prepend UserNotificationsLandingPagesExtension
+    ::Jobs::UserEmail.prepend UserEmailJobLandingPagesExtension
   end
 
-  TopicQuery.add_custom_filter(:filter_categories) do |topics, query|
-    if query.options[:filter_categories].present?
-      topics = topics.where("topics.category_id not in (?)", query.options[:filter_categories])
+  reloadable_patch do
+    if TopicQuery.valid_options.exclude?(:definitions_only)
+      TopicQuery.add_custom_filter(:definitions_only) do |topics, query|
+        if query.options[:category_id] && query.options[:definitions_only]
+          topics =
+            topics.where(
+              "topics.id in (SELECT topic_id FROM categories WHERE categories.id in (?))",
+              Category.subcategory_ids(query.options[:category_id]),
+            )
+        end
+
+        topics
+      end
     end
 
-    topics
+    if TopicQuery.valid_options.exclude?(:filter_categories)
+      TopicQuery.add_custom_filter(:filter_categories) do |topics, query|
+        if query.options[:filter_categories].present?
+          topics = topics.where("topics.category_id not in (?)", query.options[:filter_categories])
+        end
+
+        topics
+      end
+    end
   end
 
   full_path = "#{Rails.root}/plugins/discourse-landing-pages/assets/stylesheets/page/page.scss"
