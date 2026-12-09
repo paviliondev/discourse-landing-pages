@@ -5,9 +5,14 @@ import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import Group from "discourse/models/group";
+import DButton from "discourse/ui-kit/d-button";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
+import dLoadingSpinner from "discourse/ui-kit/helpers/d-loading-spinner";
 import { i18n } from "discourse-i18n";
-import ImportPages from "../components/modal/import-pages.js";
-import UpdatePagesRemote from "../components/modal/update-pages-remote.js";
+import GlobalAdmin from "./global-admin.gjs";
+import ImportPages from "./modal/import-pages.gjs";
+import UpdatePagesRemote from "./modal/update-pages-remote.gjs";
+import PageAdmin from "./page-admin.gjs";
 
 const statusIcons = {
   error: "exclamation-triangle",
@@ -265,4 +270,99 @@ export default class AdminPluginsLandingPages extends Component {
     this.showPages = false;
     this.showGlobal = true;
   }
+
+  <template>
+    <div class="page-controls">
+      <div class="buttons">
+        <DButton
+          class="pages"
+          @action={{this.toggleShowPages}}
+          @icon="file"
+          @label="admin.landing_pages.page.label"
+          @title="admin.landing_pages.page.description"
+        />
+
+        <DButton
+          class="global"
+          @action={{this.toggleShowGlobal}}
+          @icon="globe"
+          @label="admin.landing_pages.global.label"
+          @title="admin.landing_pages.global.description"
+        />
+      </div>
+
+      <div class="buttons">
+        {{#if this.pullingFromRemote}}
+          {{dLoadingSpinner size="small"}}
+        {{else if this.hasCommitsBehind}}
+          {{i18n
+            "admin.landing_pages.remote.repository.x_commits_behind"
+            count=this.commitsBehind
+          }}
+        {{/if}}
+
+        <DButton
+          class="pull"
+          @action={{this.pullFromRemote}}
+          @disabled={{this.pullDisabled}}
+          @icon="arrow-down"
+          @label="admin.landing_pages.remote.pull.label"
+          @title="admin.landing_pages.remote.pull.description"
+        />
+
+        <DButton
+          class="remote"
+          @action={{this.updateRemote}}
+          @icon="book"
+          @label="admin.landing_pages.remote.repository.label"
+          @title="admin.landing_pages.remote.repository.description"
+        />
+
+        <DButton
+          class="import"
+          @action={{this.importPages}}
+          @icon="download"
+          @label="admin.landing_pages.import.button"
+          @title="admin.landing_pages.import.description"
+        />
+      </div>
+    </div>
+
+    <div class="page-message {{this.messages.status}}">
+      {{#if this.hasMessages}}
+        <div class="messages">
+          {{#each this.messages.items as |item|}}
+            <div class="message-block">
+              {{dIcon item.icon}}
+              <span>{{item.text}}</span>
+            </div>
+          {{/each}}
+        </div>
+      {{/if}}
+
+      <div class="message-block">
+        {{dIcon "circle-question"}}
+
+        <a
+          href={{this.documentationUrl}}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {{i18n "admin.landing_pages.documentation"}}
+        </a>
+      </div>
+    </div>
+
+    {{#if this.showGlobal}}
+      <GlobalAdmin @global={{this.global}} />
+    {{else if this.showPages}}
+      <PageAdmin
+        @groups={{this.groups}}
+        @menus={{this.menus}}
+        @pages={{this.pages}}
+        @themes={{this.themes}}
+        @updatePages={{this.updatePages}}
+      />
+    {{/if}}
+  </template>
 }
