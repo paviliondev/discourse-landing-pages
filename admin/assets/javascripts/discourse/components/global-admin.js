@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
-import LandingPageGlobal from "../models/landing-page-global";
+import LandingPageGlobal from "../models/landing-page-global.js";
 
 function parseOptionalJson(value) {
   return value?.trim() ? JSON.parse(value) : null;
@@ -24,14 +24,14 @@ export default class GlobalAdmin extends Component {
     this.initializeProps();
   }
 
+  get updatingGlobal() {
+    return this.destroyingGlobal || this.savingGlobal;
+  }
+
   initializeProps() {
     this.scripts = this.global?.scripts;
     this.jsonHeader = JSON.stringify(this.global?.header || undefined, null, 4);
     this.jsonFooter = JSON.stringify(this.global?.footer || undefined, null, 4);
-  }
-
-  get updatingGlobal() {
-    return this.destroyingGlobal || this.savingGlobal;
   }
 
   @action

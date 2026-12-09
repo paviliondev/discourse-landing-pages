@@ -4,7 +4,7 @@ import { action } from "@ember/object";
 import { dasherize } from "@ember/string";
 import { extractError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
-import LandingPage from "../models/landing-page";
+import LandingPage from "../models/landing-page.js";
 
 const location = window.location;
 const port = location.port ? ":" + location.port : "";
@@ -40,25 +40,6 @@ export default class PageAdmin extends Component {
     return !!this.parent;
   }
 
-  updateProps(props = {}) {
-    this.args.updatePages(props.pages || this.pages);
-
-    if (props.page) {
-      this.page = LandingPage.create(props.page);
-    } else {
-      this.page = null;
-    }
-  }
-
-  showErrorMessage(error) {
-    this.resultMessage = {
-      style: "error",
-      icon: "xmark",
-      text: extractError(error),
-    };
-    setTimeout(() => (this.resultMessage = null), 5000);
-  }
-
   get parent() {
     return this.pages.find((page) => page.id === this.page?.parent_id) || null;
   }
@@ -78,6 +59,25 @@ export default class PageAdmin extends Component {
       url += `/1`;
     }
     return url;
+  }
+
+  updateProps(props = {}) {
+    this.args.updatePages(props.pages || this.pages);
+
+    if (props.page) {
+      this.page = LandingPage.create(props.page);
+    } else {
+      this.page = null;
+    }
+  }
+
+  showErrorMessage(error) {
+    this.resultMessage = {
+      style: "error",
+      icon: "xmark",
+      text: extractError(error),
+    };
+    setTimeout(() => (this.resultMessage = null), 5000);
   }
 
   @action

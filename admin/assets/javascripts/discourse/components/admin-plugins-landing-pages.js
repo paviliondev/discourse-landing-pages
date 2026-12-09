@@ -6,8 +6,8 @@ import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import Group from "discourse/models/group";
 import { i18n } from "discourse-i18n";
-import ImportPages from "../components/modal/import-pages";
-import UpdatePagesRemote from "../components/modal/update-pages-remote";
+import ImportPages from "../components/modal/import-pages.js";
+import UpdatePagesRemote from "../components/modal/update-pages-remote.js";
 
 const statusIcons = {
   error: "exclamation-triangle",
@@ -58,19 +58,6 @@ export default class AdminPluginsLandingPages extends Component {
   willDestroy() {
     super.willDestroy(...arguments);
     clearTimeout(this.resultMessagesTimeoutId);
-  }
-
-  async loadThemes() {
-    const result = await ajax("/admin/themes");
-
-    this.themes = result.themes.map((theme) => ({
-      id: theme.id,
-      name: theme.name,
-    }));
-  }
-
-  async loadGroups() {
-    this.groups = await Group.findAll();
   }
 
   get remoteDisconnected() {
@@ -147,6 +134,19 @@ export default class AdminPluginsLandingPages extends Component {
 
   get documentationUrl() {
     return "https://coop.pavilion.tech";
+  }
+
+  async loadThemes() {
+    const result = await ajax("/admin/themes");
+
+    this.themes = result.themes.map((theme) => ({
+      id: theme.id,
+      name: theme.name,
+    }));
+  }
+
+  async loadGroups() {
+    this.groups = await Group.findAll();
   }
 
   setResultMessages(type, messages) {

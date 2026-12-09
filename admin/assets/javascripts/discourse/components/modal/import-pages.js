@@ -3,7 +3,7 @@ import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { popupAjaxError } from "discourse/lib/ajax-error";
-import LandingPage from "../../models/landing-page";
+import LandingPage from "../../models/landing-page.js";
 
 export default class ImportPages extends Component {
   @service dialog;
