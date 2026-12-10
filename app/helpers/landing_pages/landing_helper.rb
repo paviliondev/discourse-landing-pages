@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module LandingHelper
+module LandingPages::LandingHelper
   def user_profile(
     user,
     include_avatar: true,

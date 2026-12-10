@@ -4,6 +4,7 @@ module ::LandingPages
   class Engine < ::Rails::Engine
     engine_name "landing_pages"
     isolate_namespace LandingPages
+    config.eager_load_paths << root.join("lib")
   end
 
   PLUGIN_NAME = "discourse-landing-pages"
