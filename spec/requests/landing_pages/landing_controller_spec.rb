@@ -42,6 +42,32 @@ describe LandingPages::LandingController do
     expect(response.parsed_body).to have_key("about")
   end
 
+  it "preserves landing routes across repeated route redraws" do
+    parent = LandingPages::Page.find_by(:path, "public")
+    child = LandingPages::Page.create(name: "Child", parent_id: parent.id, body: "child body")
+
+    2.times { Rails.application.reload_routes! }
+
+    landing_routes =
+      Rails.application.routes.routes.select do |route|
+        route.defaults[:controller] == "landing_pages/landing" && route.defaults[:action] == "show"
+      end
+    expect(landing_routes.size).to eq(2)
+
+    get "/public/child"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.at("body").content.strip).to eq(child.body)
+
+    get "/about.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body).to have_key("about")
+
+    sign_in(admin_user)
+    get "/landing/page.json"
+    expect(response.status).to eq(200)
+    expect(response.parsed_body["pages"].pluck("id")).to include(child.id)
+  end
+
   it "shows the normal page if the user agent is a bot even if redirect to Home Page TC is set" do
     SiteSetting.landing_redirect_to_homepages = true
     get "/public", headers: { "HTTP_USER_AGENT" => "Googlebot" }
